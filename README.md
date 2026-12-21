@@ -37,3 +37,4 @@ No **VLSM**, `192.168.1.0/24` com `50, 20, 10` hosts gera `/26`, `/27` e `/28` s
 └── quiz.js      (interface do quiz)
 ```
 
+## Podem aceder através : https://paiva56.github.io/CalcRedes/
