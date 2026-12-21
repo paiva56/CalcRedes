@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz — CalcRedes</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='18' height='32' rx='3' fill='%231a52ab'/%3E%3Crect x='20' y='2' width='10' height='28' rx='2' fill='none' stroke='%239a5306' stroke-width='3'/%3E%3Crect x='17' width='3' height='32' fill='%23152238'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="pagina-quiz">
+  <a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
+
+  <header class="barra-nav">
+    <div class="barra-interior">
+      <a class="marca" href="index.html">CalcRedes<span class="marca-prefixo">/24</span></a>
+      <nav aria-label="Navegação principal">
+        <a href="index.html">Calculadora</a>
+        <a href="vlsm.html">VLSM</a>
+        <a href="quiz.html" aria-current="page">Quiz</a>
+        <a href="teoria.html">Teoria</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo" class="contentor">
+    <header class="cabecalho-pagina">
+      <h1>Quiz de Sub-redes</h1>
+      <p class="subtitulo">Responde sem calculadora. No fim de cada pergunta vês a solução passo a passo. Se tiveres dúvidas, consulta a <a href="teoria.html">teoria</a>.</p>
+    </header>
+
+    <div class="barra-quiz">
+      <p class="pontuacao" aria-live="polite">
+        Pontuação: <strong id="pontuacao">0 / 0</strong>
+        <span id="percentagem-quiz" class="percentagem-quiz" hidden></span>
+      </p>
+      <span id="etiqueta-tipo" class="etiqueta-tipo"></span>
+    </div>
+
+    <article class="cartao-resultados cartao-quiz">
+      <h2 id="enunciado">A carregar pergunta…</h2>
+
+      <form id="formulario-quiz" novalidate>
+        <label for="entrada-resposta">A tua resposta</label>
+        <div class="linha-entrada">
+          <input
+            type="text"
+            id="entrada-resposta"
+            name="resposta"
+            autocomplete="off"
+            spellcheck="false"
+            inputmode="text"
+          >
+          <button type="submit" id="botao-verificar">Verificar</button>
+        </div>
+        <p id="mensagem-erro" class="mensagem-erro" role="alert"></p>
+      </form>
+
+      <section id="feedback" class="feedback" aria-live="polite"></section>
+
+      <div class="acoes-quiz">
+        <button type="button" id="botao-proxima" hidden>Próxima pergunta</button>
+        <button type="button" id="botao-reiniciar" class="botao-secundario">Reiniciar pontuação</button>
+      </div>
+    </article>
+  </main>
+
+  <footer class="rodape">
+    <p>CalcRedes · Tudo é calculado no browser, sem enviar dados para fora.</p>
+  </footer>
+
+  <!-- calc.js tem a lógica; ui.js a régua de bits; quiz.js liga a interface -->
+  <script src="calc.js"></script>
+  <script src="ui.js"></script>
+  <script src="quiz.js"></script>
+</body>
+</html>

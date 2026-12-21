@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teoria — CalcRedes</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='18' height='32' rx='3' fill='%231a52ab'/%3E%3Crect x='20' y='2' width='10' height='28' rx='2' fill='none' stroke='%239a5306' stroke-width='3'/%3E%3Crect x='17' width='3' height='32' fill='%23152238'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="pagina-teoria">
+  <a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
+
+  <header class="barra-nav">
+    <div class="barra-interior">
+      <a class="marca" href="index.html">CalcRedes<span class="marca-prefixo">/24</span></a>
+      <nav aria-label="Navegação principal">
+        <a href="index.html">Calculadora</a>
+        <a href="vlsm.html">VLSM</a>
+        <a href="quiz.html">Quiz</a>
+        <a href="teoria.html" aria-current="page">Teoria</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo" class="contentor">
+    <header class="cabecalho-pagina">
+      <h1>Teoria — Endereçamento IPv4 e Sub-redes</h1>
+      <p class="subtitulo">Matéria de apoio à calculadora. Os números e as regras coincidem com o cálculo da aplicação.</p>
+    </header>
+
+    <nav class="indice" aria-label="Índice">
+      <h2>Índice</h2>
+      <ol>
+        <li><a href="#ipv4">O que é um endereço IPv4</a></li>
+        <li><a href="#binario">Binário e conversão</a></li>
+        <li><a href="#rede-e-host">Parte de rede e parte de host</a></li>
+        <li><a href="#mascara-cidr">Máscara de sub-rede e notação CIDR</a></li>
+        <li><a href="#and">A operação AND bit a bit</a></li>
+        <li><a href="#rede-broadcast-hosts">Endereço de rede, broadcast e hosts</a></li>
+        <li><a href="#exemplo">Exemplo completo: 192.168.10.37/26</a></li>
+        <li><a href="#privados-publicos">Endereços privados e públicos</a></li>
+        <li><a href="#classes">Classes de endereços (histórico)</a></li>
+        <li><a href="#vlsm">VLSM (Variable Length Subnet Mask)</a></li>
+        <li><a href="#erros-comuns">Erros comuns</a></li>
+      </ol>
+    </nav>
+
+    <article class="conteudo-teoria">
+      <section id="ipv4">
+        <h2>1. O que é um endereço IPv4</h2>
+        <p>Um endereço IPv4 identifica um dispositivo numa rede. Tem <strong>32 bits</strong>, divididos em <strong>4 octetos</strong> de 8 bits, escritos em decimal e separados por pontos:</p>
+        <p class="bloco-codigo"><code>192.168.10.37</code></p>
+        <p>Cada octeto vai de 0 a 255 (porque 8 bits dão 2<sup>8</sup> = 256 valores). No total existem 2<sup>32</sup> = 4 294 967 296 endereços possíveis.</p>
+      </section>
+
+      <section id="binario">
+        <h2>2. Binário e conversão</h2>
+        <p>Os computadores trabalham em binário. Cada octeto tem 8 posições, com estes valores:</p>
+        <div class="tabela-envolvente">
+          <table>
+            <thead>
+              <tr>
+                <th>128</th>
+                <th>64</th>
+                <th>32</th>
+                <th>16</th>
+                <th>8</th>
+                <th>4</th>
+                <th>2</th>
+                <th>1</th>
+              </tr>
+            </thead>
+          </table>
+        </div>
+        <p><strong>Decimal para binário:</strong> vai de esquerda para a direita; se o valor da posição cabe no número, escreve 1 e subtrai; senão escreve 0.</p>
+        <ul>
+          <li><code>192</code> = 128 + 64 → <code>11000000</code></li>
+          <li><code>168</code> = 128 + 32 + 8 → <code>10101000</code></li>
+          <li><code>10</code> = 8 + 2 → <code>00001010</code></li>
+          <li><code>37</code> = 32 + 4 + 1 → <code>00100101</code></li>
+        </ul>
+        <p>Logo, <code>192.168.10.37</code> = <code>11000000.10101000.00001010.00100101</code></p>
+        <p><strong>Binário para decimal:</strong> soma os valores das posições onde há 1.</p>
+      </section>
+
+      <section id="rede-e-host">
+        <h2>3. Parte de rede e parte de host</h2>
+        <p>Um endereço IP divide-se em duas partes:</p>
+        <ul>
+          <li><strong>Parte de rede:</strong> identifica a rede (igual para todos os dispositivos dessa rede).</li>
+          <li><strong>Parte de host:</strong> identifica o dispositivo dentro da rede.</li>
+        </ul>
+        <p>Quem diz onde acaba uma e começa a outra é a <strong>máscara de sub-rede</strong>.</p>
+      </section>
+
+      <section id="mascara-cidr">
+        <h2>4. Máscara de sub-rede e notação CIDR</h2>
+        <p>A máscara tem <strong>1s na parte de rede</strong> e <strong>0s na parte de host</strong>, sempre seguidos (nunca misturados).</p>
+        <p>Em notação <strong>CIDR</strong>, escreve-se <code>/N</code>, onde N é o número de bits a 1 na máscara:</p>
+        <div class="tabela-envolvente">
+          <table>
+            <thead>
+              <tr>
+                <th>CIDR</th>
+                <th>Máscara decimal</th>
+                <th>Máscara binária</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>/8</td>
+                <td>255.0.0.0</td>
+                <td class="celula-binario">11111111.00000000.00000000.00000000</td>
+              </tr>
+              <tr>
+                <td>/16</td>
+                <td>255.255.0.0</td>
+                <td class="celula-binario">11111111.11111111.00000000.00000000</td>
+              </tr>
+              <tr>
+                <td>/24</td>
+                <td>255.255.255.0</td>
+                <td class="celula-binario">11111111.11111111.11111111.00000000</td>
+              </tr>
+              <tr>
+                <td>/26</td>
+                <td>255.255.255.192</td>
+                <td class="celula-binario">11111111.11111111.11111111.11000000</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Exemplo: <code>192.168.10.37/26</code> significa que os primeiros 26 bits são a rede e os restantes 6 são o host.</p>
+      </section>
+
+      <section id="and">
+        <h2>5. A operação AND bit a bit</h2>
+        <p>O endereço de rede obtém-se fazendo <strong>IP AND máscara</strong>, bit a bit. A regra do AND:</p>
+        <div class="tabela-envolvente">
+          <table>
+            <thead>
+              <tr>
+                <th>A</th>
+                <th>B</th>
+                <th>A AND B</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>0</td><td>0</td><td>0</td></tr>
+              <tr><td>0</td><td>1</td><td>0</td></tr>
+              <tr><td>1</td><td>0</td><td>0</td></tr>
+              <tr><td>1</td><td>1</td><td>1</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Só dá 1 quando <strong>ambos</strong> são 1. Na prática: onde a máscara tem 1, o bit do IP mantém-se; onde a máscara tem 0, o bit fica a 0. Ou seja, a parte de host é "apagada".</p>
+      </section>
+
+      <section id="rede-broadcast-hosts">
+        <h2>6. Endereço de rede, broadcast e hosts</h2>
+        <ul>
+          <li><strong>Endereço de rede:</strong> todos os bits de host a <strong>0</strong>. Identifica a rede; não se atribui a nenhum dispositivo.</li>
+          <li><strong>Endereço de broadcast:</strong> todos os bits de host a <strong>1</strong>. Serve para enviar a todos os dispositivos da rede; também não se atribui.</li>
+          <li><strong>Hosts utilizáveis:</strong> tudo o que está entre os dois. O primeiro é rede + 1 e o último é broadcast − 1.</li>
+        </ul>
+        <p><strong>Número de hosts utilizáveis = 2^(bits de host) − 2.</strong> O "−2" retira o endereço de rede e o de broadcast.</p>
+        <p>Casos especiais:</p>
+        <ul>
+          <li><code>/31</code>: 2 endereços, ambos utilizáveis (ligações ponto-a-ponto entre routers, RFC 3021).</li>
+          <li><code>/32</code>: 1 só endereço (identifica um único dispositivo).</li>
+        </ul>
+      </section>
+
+      <section id="exemplo">
+        <h2>7. Exemplo completo: 192.168.10.37/26</h2>
+        <ol>
+          <li><strong>IP em binário:</strong> <code>11000000.10101000.00001010.00100101</code></li>
+          <li><strong>Máscara /26:</strong> <code>11111111.11111111.11111111.11000000</code> (255.255.255.192)</li>
+          <li>
+            <strong>AND bit a bit:</strong>
+            <ul>
+              <li>Os 3 primeiros octetos mantêm-se (a máscara tem tudo a 1).</li>
+              <li>Último octeto: <code>00100101</code> AND <code>11000000</code> = <code>00000000</code></li>
+              <li>Rede: <code>11000000.10101000.00001010.00000000</code> = <strong>192.168.10.0</strong></li>
+            </ul>
+          </li>
+          <li><strong>Broadcast:</strong> os 6 bits de host a 1 → último octeto <code>00111111</code> = 63 → <strong>192.168.10.63</strong></li>
+          <li><strong>Hosts:</strong> 2<sup>6</sup> − 2 = <strong>62</strong>, do <code>192.168.10.1</code> ao <code>192.168.10.62</code>.</li>
+        </ol>
+        <h3>Truque do tamanho do bloco</h3>
+        <p>Com <code>/26</code>, cada sub-rede tem 2<sup>6</sup> = 64 endereços. As sub-redes começam em 0, 64, 128 e 192 (no último octeto). Como 37 está entre 0 e 63, pertence à sub-rede <code>192.168.10.0</code>, e o broadcast é o último endereço do bloco (63).</p>
+      </section>
+
+      <section id="privados-publicos">
+        <h2>8. Endereços privados e públicos</h2>
+        <p>Os endereços <strong>privados</strong> não são encaminhados na internet e usam-se em redes internas (casa, empresa, escola):</p>
+        <div class="tabela-envolvente">
+          <table>
+            <thead>
+              <tr>
+                <th>Intervalo</th>
+                <th>CIDR</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>10.0.0.0 – 10.255.255.255</td>
+                <td>10.0.0.0/8</td>
+              </tr>
+              <tr>
+                <td>172.16.0.0 – 172.31.255.255</td>
+                <td>172.16.0.0/12</td>
+              </tr>
+              <tr>
+                <td>192.168.0.0 – 192.168.255.255</td>
+                <td>192.168.0.0/16</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Outros endereços especiais:</p>
+        <ul>
+          <li><code>127.0.0.0/8</code>: loopback (o próprio dispositivo; <code>127.0.0.1</code> é o "localhost").</li>
+          <li><code>169.254.0.0/16</code>: endereços automáticos (APIPA), usados quando não se consegue obter IP por DHCP.</li>
+        </ul>
+        <p>Todos os restantes endereços unicast são <strong>públicos</strong>.</p>
+      </section>
+
+      <section id="classes">
+        <h2>9. Classes de endereços (histórico)</h2>
+        <p>Antigamente, a máscara era determinada pelo primeiro octeto (endereçamento <em>classful</em>):</p>
+        <div class="tabela-envolvente">
+          <table>
+            <thead>
+              <tr>
+                <th>Classe</th>
+                <th>1.º octeto</th>
+                <th>Máscara por defeito</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>A</td><td>1 – 126</td><td>/8</td></tr>
+              <tr><td>B</td><td>128 – 191</td><td>/16</td></tr>
+              <tr><td>C</td><td>192 – 223</td><td>/24</td></tr>
+              <tr><td>D</td><td>224 – 239</td><td>multicast</td></tr>
+              <tr><td>E</td><td>240 – 255</td><td>experimental</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Hoje usa-se <strong>CIDR</strong> (classless), que permite máscaras de qualquer tamanho. As classes ainda se estudam por razões históricas e por aparecerem em exames.</p>
+      </section>
+
+      <section id="vlsm">
+        <h2>10. VLSM (Variable Length Subnet Mask)</h2>
+        <p>Em vez de dividir uma rede em partes iguais, o VLSM permite sub-redes de <strong>tamanhos diferentes</strong>, ajustadas ao número de hosts necessário, e assim não se desperdiçam endereços.</p>
+        <p><strong>Método:</strong></p>
+        <ol>
+          <li>Ordena as necessidades da <strong>maior para a menor</strong>.</li>
+          <li>Para cada uma, encontra o menor n tal que 2<sup>n</sup> − 2 ≥ hosts necessários. O prefixo é <code>/(32 − n)</code>.</li>
+          <li>Atribui as sub-redes <strong>por ordem, sem sobreposição</strong>, a começar no início do bloco.</li>
+        </ol>
+        <p><strong>Exemplo:</strong> bloco <code>192.168.1.0/24</code>, com necessidades de 50, 20 e 10 hosts.</p>
+        <div class="tabela-envolvente">
+          <table>
+            <thead>
+              <tr>
+                <th>Necessidade</th>
+                <th>Bits de host</th>
+                <th>Prefixo</th>
+                <th>Hosts disponíveis</th>
+                <th>Sub-rede</th>
+                <th>Broadcast</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>50</td>
+                <td>6 (2<sup>6</sup> − 2 = 62)</td>
+                <td>/26</td>
+                <td>62</td>
+                <td>192.168.1.0/26</td>
+                <td>192.168.1.63</td>
+              </tr>
+              <tr>
+                <td>20</td>
+                <td>5 (2<sup>5</sup> − 2 = 30)</td>
+                <td>/27</td>
+                <td>30</td>
+                <td>192.168.1.64/27</td>
+                <td>192.168.1.95</td>
+              </tr>
+              <tr>
+                <td>10</td>
+                <td>4 (2<sup>4</sup> − 2 = 14)</td>
+                <td>/28</td>
+                <td>14</td>
+                <td>192.168.1.96/28</td>
+                <td>192.168.1.111</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="erros-comuns">
+        <h2>11. Erros comuns</h2>
+        <ul>
+          <li>Esquecer o "−2" no número de hosts.</li>
+          <li>Atribuir a um dispositivo o endereço de rede ou o de broadcast.</li>
+          <li>Confundir o prefixo (<code>/26</code>) com o número de hosts.</li>
+          <li>Fazer o VLSM sem ordenar da maior para a menor necessidade, o que causa sobreposições.</li>
+          <li>Escrever máscaras inválidas (os 1s têm de ser seguidos, sem 0s pelo meio).</li>
+        </ul>
+      </section>
+
+      <p class="voltar-topo"><a href="#conteudo">↑ Voltar ao índice</a></p>
+    </article>
+  </main>
+
+  <footer class="rodape">
+    <p>CalcRedes · Tudo é calculado no browser, sem enviar dados para fora.</p>
+  </footer>
+</body>
+</html>
